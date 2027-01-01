@@ -15,7 +15,7 @@ sh scripts/build_deb.sh
 
 Extract the relevant extension ZIP to load it as a developer extension. These packages request no website permissions; the extension provides local utilities and an explicit link to open the local workspace. It does not inspect live tabs or directly connect to the API.
 
-Linux: install the generated `.deb` on Debian/Kali with the required Python dependencies. Windows: use the source desktop client (`python core/seclens_desktop.py`) or the unsigned preview executable produced by the configured Windows CI job. No Windows executable or browser store signing has been verified here.
+Linux: install the generated `.deb` on Debian/Kali with the required Python dependencies. Windows: use the source desktop client (`python core/seclens_desktop.py`) or the unsigned preview executable produced by the configured Windows CI job. The hosted Windows build and executable smoke tests passed; download the unsigned preview EXEs from [Windows artifacts (run 3)](https://github.com/Maloyroyorko/WSI-SecLens/actions/runs/53161926444#artifacts). Browser store signing remains unverified.
 
 CLI, SDK and desktop source are also installable with `python -m pip install .`. For a synthetic local artifact run:
 
@@ -91,4 +91,4 @@ The PHP integration tests launch a local service using temporary credentials and
 
 ## Platform verification gates
 
-See [platform verification](docs/VERIFICATION.md). The GitHub Actions workflow can be manually dispatched and includes required native Windows and browser-add-on smoke tests, plus the PHP integration suite. No gate is considered passed until its hosted logs verify execution.
+See [platform verification](docs/VERIFICATION.md). The GitHub Actions workflow can be manually dispatched and includes required native Windows and browser-add-on smoke tests, plus the PHP integration suite. Hosted PHP integration, Windows executable smoke tests, and Chromium/Firefox installation tests have passed. See the verification document for exact job references and remaining release limitations.
