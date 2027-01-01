@@ -1,0 +1,27 @@
+name: Phase 1-4 verification
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verification:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: python -m pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -p 'test_core.py' -v
+      - run: npm test && npm run check
+      - name: Verify PHP runtime
+        run: |
+          php --version
+          php -r 'exit(extension_loaded("pdo_sqlite") && extension_loaded("sodium") ? 0 : 1);'
+          php -l api/public/index.php
+      - run: python -m unittest discover -s tests -p 'test_api.py' -v

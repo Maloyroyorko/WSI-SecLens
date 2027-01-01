@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SecLens v1 result",
+  "type": "object",
+  "required": ["schema_version", "module", "source", "generated_at", "result"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "module": {"type": "string"},
+    "source": {"const": "user-supplied artifact"},
+    "generated_at": {"type": "string", "format":"date-time"},
+    "result": {"type": "object", "required": ["observations"]}
+  },
+  "additionalProperties": false
+}

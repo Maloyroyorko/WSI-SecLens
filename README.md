@@ -1,2 +1,66 @@
-# WSI-SecLens
-WSI SecLens is an API-first, cross-platform cybersecurity suite for web and API security analysis, HTTP inspection, JWT analysis, GraphQL, OpenAPI, security configuration auditing, and unified VAPT reporting across web, browser extensions, Windows, and Kali Linux.
+# WSI SecLens
+
+**Web & API Security Suite** — Maloy Roy Orko | [Web Security Insights](https://websecurityinsights.my.id/)
+
+SecLens is an API-first, local-first evidence inspection and reporting workspace. The phase 1–4 implementation focuses on analyzing owner-provided artifacts, not generating target traffic. It uses PHP for a loopback-only REST gateway, Python for bounded analysis and rendering, and JavaScript for the browser interface and local JWT verification.
+
+## Quick start
+
+Requires PHP 8.2+ CLI with PDO SQLite and Sodium, Python 3.12+, and a browser with Web Crypto support. Node.js is for tests.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+export SECLENS_API_TOKEN="$(python -c 'import secrets;print(secrets.token_hex(32))')"
+export SECLENS_STORE_KEY="$(python -c 'import secrets,base64;print(base64.b64encode(secrets.token_bytes(32)).decode())')"
+export SECLENS_PYTHON="$PWD/.venv/bin/python"
+printf "Local API token: %s\n" "$SECLENS_API_TOKEN"
+php -S 127.0.0.1:8765 -t api/public api/public/index.php
+```
+
+Open **http://127.0.0.1:8765**. Keep the API token in a password manager or show it in your own private terminal with `printf '%s\n' "$SECLENS_API_TOKEN"`. Paste it into the local connection field. **Keep the storage key securely backed up and reuse it across sessions**. A different key cannot decrypt saved projects or backups. Never commit credentials. The default data directory is `var/` outside the web root; set `SECLENS_DATA_DIR` to another private directory if needed. Do not expose PHP's development server or use this build as a multi-user hosted service.
+
+### Workflow
+
+1. Connect to the API; create an authorized project with exact origins (optional for unsaved analysis).
+2. Select a module, load a synthetic example or import a local artifact, and confirm permission.
+3. Analyze and optionally persist the minimized snapshot. No credentials or request bodies are retained by HAR analysis. Cookie and storage modules retain attributes/counts only.
+4. In Projects & Reports, choose the project and format, then click **Download full report** or **Download module**. PDF, HTML, JSON, Markdown, CSV and TXT are supported.
+5. Download encrypted project backups and restore to a new project using the same storage key.
+
+JWT decode and signature verification execute in the browser without the API and without persistence. Choose the expected algorithm independently. Supported HMAC, RSA PKCS#1, RSA-PSS and ECDSA families require the original verification secret or a public key. No token manipulation, signing, replay or live browser-cookie modification is provided.
+
+## Architecture
+
+```mermaid
+flowchart TD
+  UI[JavaScript workspace] -->|Authenticated localhost API| PHP[PHP gateway]
+  UI --> JWT[Local Web Crypto verifier]
+  PHP -->|Bounded JSON stdin| PY[Python artifact engine]
+  PHP -->|Authenticated encrypted records| DB[(SQLite)]
+  PY --> REPORT[PDF / HTML / structured reports]
+  REPORT --> PHP
+```
+
+### Development coverage
+
+| Phase | Milestones | Implementation |
+|---|---|---|
+| 1 | M01–M02 | Foundation, versioned contracts, local API, CI |
+| 2 | M03–M06 | Headers/CSP/CORS/cache, metadata-only infrastructure and TLS, offline cookie/storage metadata, local JWT verification |
+| 3 | M07–M13 | HAR and API metadata, recorded GraphQL, OpenAPI imports, URL/robots/sitemap imports, owner route manifests |
+| 4 | M14–M16 | Full/module reports, authorization and scope, minimized snapshots, encrypted projects and backup restoration |
+
+See [milestone acceptance register](docs/MILESTONES.md), [API](docs/API.md), and [security model](docs/SECURITY.md). Implementation does not claim complete coverage of configurations, full OpenAPI validation, or vulnerability detection. Native extensions, Windows/Kali packages and broader modules belong to phases 5–6.
+
+### Verification
+
+```bash
+python -m unittest discover -s tests -p 'test_core.py' -v
+npm test && npm run check
+php -l api/public/index.php
+python -m unittest discover -s tests -p 'test_api.py' -v
+```
+
+The PHP integration tests launch a local service using temporary credentials and storage. If PHP is absent, they explicitly skip; they must pass before the implementation is considered verified end-to-end. No remote website is involved in the test suite. Optional mocked-API UI smoke test: install Playwright and Chromium separately, then run python tests/ui_smoke.py.

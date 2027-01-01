@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SecLens v1 artifact analysis",
+  "type": "object",
+  "required": ["schema_version", "module", "authorized", "data"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "module": {"enum": ["headers","csp","cors","cache","infrastructure","tls","cookies","storage","har","api","graphql","openapi","urls","robots","sitemap","admin-routes"]},
+    "authorized": {"const": true},
+    "data": {"type": "object"},
+    "project_id": {"type": "string", "pattern": "^[a-f0-9]{32}$"}
+  },
+  "additionalProperties": false
+}
