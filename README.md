@@ -2,9 +2,21 @@
 
 **Web & API Security Suite** — Maloy Roy Orko | [Web Security Insights](https://websecurityinsights.my.id/)
 
-SecLens is an API-first, local-first evidence inspection and reporting workspace. The phase 1–6 development preview focuses on analyzing owner-provided artifacts, not generating target traffic. It uses PHP for a loopback-only REST gateway, Python for bounded analysis and rendering, and JavaScript for the browser interface and local JWT verification.
+SecLens is an API-first, local-first evidence inspection and reporting workspace. The development preview focuses on analyzing owner-provided artifacts, not generating target traffic. It uses PHP for a loopback-only REST gateway, Python for bounded analysis and rendering, and JavaScript for the browser interface and local JWT verification.
 
-## Platform packages (development preview)
+## Downloads (v0.6.0 development preview)
+
+| Platform | Package |
+|---|---|
+| Windows desktop and CLI | [Verified Windows EXEs (Actions artifacts)](https://github.com/Maloyroyorko/WSI-SecLens/actions/runs/53162049849#artifacts) |
+| Kali / Debian | [wsi-seclens_0.6.0_all.deb](downloads/wsi-seclens_0.6.0_all.deb?raw=true) |
+| Chromium (Chrome, Edge, Brave) | [WSI-SecLens-chromium-0.6.0.zip](downloads/WSI-SecLens-chromium-0.6.0.zip?raw=true) |
+| Firefox | [WSI-SecLens-firefox-0.6.0.zip](downloads/WSI-SecLens-firefox-0.6.0.zip?raw=true) |
+| Package integrity | [SHA256SUMS.txt](downloads/SHA256SUMS.txt) |
+
+The Windows files in Actions artifacts are unsigned preview executables. Chromium and Firefox installation checks passed; Edge and Brave were not independently exercised. Actions artifacts are time-limited.
+
+## Build and installation
 
 Build Chromium/Firefox ZIP packages and the Debian/Kali CLI package from source:
 
@@ -15,7 +27,7 @@ sh scripts/build_deb.sh
 
 Extract the relevant extension ZIP to load it as a developer extension. These packages request no website permissions; the extension provides local utilities and an explicit link to open the local workspace. It does not inspect live tabs or directly connect to the API.
 
-Linux: install the generated `.deb` on Debian/Kali with the required Python dependencies. Windows: use the source desktop client (`python core/seclens_desktop.py`) or the unsigned preview executable produced by the configured Windows CI job. The hosted Windows build and executable smoke tests passed; download the unsigned preview EXEs from [Windows artifacts (run 3)](https://github.com/Maloyroyorko/WSI-SecLens/actions/runs/53161926444#artifacts). Browser store signing remains unverified.
+Linux: install the generated `.deb` on Debian/Kali with the required Python dependencies. Windows: use the source desktop client (`python core/seclens_desktop.py`) or the unsigned preview executable produced by the configured Windows CI job. The hosted Windows build and executable smoke tests passed; download the unsigned preview EXEs from [verified Windows artifacts](https://github.com/Maloyroyorko/WSI-SecLens/actions/runs/53162049849#artifacts). Browser store signing remains unverified.
 
 CLI, SDK and desktop source are also installable with `python -m pip install .`. For a synthetic local artifact run:
 
@@ -65,18 +77,20 @@ flowchart TD
   REPORT --> PHP
 ```
 
-### Development coverage
+## Features
 
-| Phase | Milestones | Implementation |
-|---|---|---|
-| 1 | M01–M02 | Foundation, versioned contracts, local API, CI |
-| 2 | M03–M06 | Headers/CSP/CORS/cache, metadata-only infrastructure and TLS, offline cookie/storage metadata, local JWT verification |
-| 3 | M07–M13 | HAR and API metadata, recorded GraphQL, OpenAPI imports, URL/robots/sitemap imports, owner route manifests |
-| 4 | M14–M16 | Full/module reports, authorization and scope, minimized snapshots, encrypted projects and backup restoration |
-| 5 | M17–M20 | Web workbench, local utility extensions, CLI and desktop source, SDK and package recipes |
-| 6 | M21–M30 | Additional imported metadata, utilities, snapshot comparisons, reference IDs, regression and packaging workflows |
+| Area | Capabilities |
+|---|---|
+| Web configuration | HTTP security headers, CSP, CORS, cache, infrastructure indicators and supplied TLS metadata |
+| Browser evidence | Imported cookie attributes, storage counts and HTML structure |
+| API documentation | Minimized HAR and API metadata, recorded GraphQL, imported OpenAPI/Swagger and owner-provided route manifests |
+| Resource documents | Imported URL inventories, robots.txt and sitemaps |
+| Additional protocols | WebSocket, SOAP, SSE and developer-declared OAuth/OIDC metadata |
+| Local utilities | JWT decoding and signature verification, Base64, SHA-256, JSON formatting and timestamps |
+| Assessment workspace | Encrypted projects and backups, snapshot comparison, full and module report downloads |
+| Platforms | PHP web interface, Chromium and Firefox utility extensions, Linux CLI, Windows desktop/CLI, Python and JavaScript SDKs |
 
-See [milestone acceptance register](docs/MILESTONES.md), [API](docs/API.md), and [security model](docs/SECURITY.md). Implementation does not claim complete coverage of configurations, full OpenAPI validation, or vulnerability detection. Phases 5–6 add offline extension utilities, native desktop source, CLI packaging, SDKs and additional artifact modules. Runtime and signing gates remain pending.
+See the [API reference](docs/API.md), [security model](docs/SECURITY.md), [reference sources](docs/REFERENCES.md) and [verification evidence](docs/VERIFICATION.md). Observations are not confirmed vulnerabilities; feature coverage is limited to explicitly supplied evidence.
 
 ### Verification
 

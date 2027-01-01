@@ -21,6 +21,6 @@ Report format values: pdf, html, json, md, csv, txt. The report lists included a
 
 Storage: at most 50 projects, 30 snapshots/project, 300,000 bytes plaintext/project. Request and worker input: 512 KiB. Limits intentionally trade large-corpus coverage for bounded local processing.
 
-Phase 5–6 adds POST /projects/{id}/compare with JSON {"before":0,"after":1}; indexes refer to stored snapshots from the same module. Comparison returns counts of differences, not raw values. Other modules: technology, dependencies, dom, websocket, soap, sse, oauth, references.
+POST /projects/{id}/compare with JSON {"before":0,"after":1}; indexes refer to stored snapshots from the same module. Comparison returns counts of differences, not raw values. Other modules: technology, dependencies, dom, websocket, soap, sse, oauth, references.
 
 Python SDK: `core/seclens_sdk.py`; JS SDK: `/sdk.js` served only by the local gateway. Both are designed for loopback API access rather than remote target fetching.
