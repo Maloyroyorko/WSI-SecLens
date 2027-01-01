@@ -1,0 +1,1 @@
+{"manifest_version":3,"name":"WSI SecLens","version":"0.6.0","description":"Local evidence utilities and handoff to SecLens workspace","action":{"default_popup":"popup.html"},"permissions":[],"content_security_policy":{"extension_pages":"script-src 'self'; object-src 'none'"}}

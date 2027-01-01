@@ -1,1 +1,1 @@
-{"name":"wsi-seclens","version":"0.4.0","private":true,"type":"module","scripts":{"test":"node --test tests/jwt.test.js","check":"node --check api/public/app.js && node --check api/public/jwt.js"}}
+{"name":"wsi-seclens","version":"0.6.0","private":true,"type":"module","scripts":{"test":"node --test tests/jwt.test.js","check":"node --check api/public/app.js && node --check api/public/jwt.js && node --check extension/popup.js"}}

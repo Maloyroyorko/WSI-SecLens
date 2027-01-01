@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+[project]
+name = "wsi-seclens"
+version = "0.6.0"
+description = "Local-first evidence analysis and reports"
+requires-python = ">=3.12"
+dependencies = ["PyYAML==6.0.3","reportlab==4.4.10"]
+[project.scripts]
+wsi-seclens = "seclens_cli:main"
+wsi-seclens-desktop = "seclens_desktop:main"
+[tool.setuptools]
+package-dir = {"" = "core"}
+py-modules = ["engine","advanced","reports","utilities","seclens_cli","seclens_sdk","seclens_desktop"]

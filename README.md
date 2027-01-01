@@ -2,7 +2,29 @@
 
 **Web & API Security Suite** — Maloy Roy Orko | [Web Security Insights](https://websecurityinsights.my.id/)
 
-SecLens is an API-first, local-first evidence inspection and reporting workspace. The phase 1–4 implementation focuses on analyzing owner-provided artifacts, not generating target traffic. It uses PHP for a loopback-only REST gateway, Python for bounded analysis and rendering, and JavaScript for the browser interface and local JWT verification.
+SecLens is an API-first, local-first evidence inspection and reporting workspace. The phase 1–6 development preview focuses on analyzing owner-provided artifacts, not generating target traffic. It uses PHP for a loopback-only REST gateway, Python for bounded analysis and rendering, and JavaScript for the browser interface and local JWT verification.
+
+## Platform packages (development preview)
+
+Build Chromium/Firefox ZIP packages and the Debian/Kali CLI package from source:
+
+```bash
+python scripts/build_extensions.py
+sh scripts/build_deb.sh
+```
+
+Extract the relevant extension ZIP to load it as a developer extension. These packages request no website permissions; the extension provides local utilities and an explicit link to open the local workspace. It does not inspect live tabs or directly connect to the API.
+
+Linux: install the generated `.deb` on Debian/Kali with the required Python dependencies. Windows: use the source desktop client (`python core/seclens_desktop.py`) or the unsigned preview executable produced by the configured Windows CI job. No Windows executable or browser store signing has been verified here.
+
+CLI, SDK and desktop source are also installable with `python -m pip install .`. For a synthetic local artifact run:
+
+```bash
+wsi-seclens analyze headers sample.json --authorized --output snapshot.json
+wsi-seclens report snapshot.json --output report.pdf
+```
+
+The Linux-only Docker recipe uses host networking so PHP's loopback checks remain enforced. Set the same token/storage-key environment variables as below and run `docker build -t seclens-local .` then `docker run --rm --network host --env SECLENS_API_TOKEN --env SECLENS_STORE_KEY -v seclens-data:/var/lib/seclens seclens-local`. This is a local recipe, not verified production hosting. See [CI workflow](https://github.com/Maloyroyorko/WSI-SecLens/actions) for build checks if runs are available.
 
 ## Quick start
 
@@ -51,8 +73,10 @@ flowchart TD
 | 2 | M03–M06 | Headers/CSP/CORS/cache, metadata-only infrastructure and TLS, offline cookie/storage metadata, local JWT verification |
 | 3 | M07–M13 | HAR and API metadata, recorded GraphQL, OpenAPI imports, URL/robots/sitemap imports, owner route manifests |
 | 4 | M14–M16 | Full/module reports, authorization and scope, minimized snapshots, encrypted projects and backup restoration |
+| 5 | M17–M20 | Web workbench, local utility extensions, CLI and desktop source, SDK and package recipes |
+| 6 | M21–M30 | Additional imported metadata, utilities, snapshot comparisons, reference IDs, regression and packaging workflows |
 
-See [milestone acceptance register](docs/MILESTONES.md), [API](docs/API.md), and [security model](docs/SECURITY.md). Implementation does not claim complete coverage of configurations, full OpenAPI validation, or vulnerability detection. Native extensions, Windows/Kali packages and broader modules belong to phases 5–6.
+See [milestone acceptance register](docs/MILESTONES.md), [API](docs/API.md), and [security model](docs/SECURITY.md). Implementation does not claim complete coverage of configurations, full OpenAPI validation, or vulnerability detection. Phases 5–6 add offline extension utilities, native desktop source, CLI packaging, SDKs and additional artifact modules. Runtime and signing gates remain pending.
 
 ### Verification
 

@@ -2,7 +2,7 @@
 declare(strict_types=1);
 const MAX_BODY = 524288;
 const MAX_PROJECT = 300000;
-const MODULES = ['headers','csp','cors','cache','infrastructure','tls','cookies','storage','har','api','graphql','openapi','urls','robots','sitemap','admin-routes'];
+const MODULES = ['headers','csp','cors','cache','infrastructure','tls','cookies','storage','har','api','graphql','openapi','urls','robots','sitemap','admin-routes','technology','dependencies','dom','websocket','soap','sse','oauth','references'];
 const FORMATS = ['pdf'=>'application/pdf','html'=>'text/html; charset=utf-8','json'=>'application/json','md'=>'text/markdown; charset=utf-8','csv'=>'text/csv; charset=utf-8','txt'=>'text/plain; charset=utf-8'];
 final class HttpError extends RuntimeException {
     public function __construct(public readonly int $status, string $message) { parent::__construct($message); }
@@ -139,7 +139,7 @@ try {
     $origin=$_SERVER['HTTP_ORIGIN'] ?? null;
     requireTrue($origin===null || $origin==='http://'.$host,'Origin not allowed.',403);
     $method=$_SERVER['REQUEST_METHOD'] ?? 'GET';$path=parse_url($_SERVER['REQUEST_URI'] ?? '/',PHP_URL_PATH);
-    $files=['/'=>'index.html','/app.js'=>'app.js','/jwt.js'=>'jwt.js','/style.css'=>'style.css'];
+    $files=['/'=>'index.html','/app.js'=>'app.js','/jwt.js'=>'jwt.js','/sdk.js'=>'sdk.js','/style.css'=>'style.css'];
     if ($method==='GET' && isset($files[$path])) {
         $file=$files[$path];$ext=pathinfo($file,PATHINFO_EXTENSION);
         header('Content-Type: '.['html'=>'text/html; charset=utf-8','js'=>'text/javascript; charset=utf-8','css'=>'text/css; charset=utf-8'][$ext]);readfile(__DIR__.'/'.$file);exit;
@@ -173,11 +173,16 @@ try {
         foreach ($snapshots as $s) requireTrue(is_array($s)&&($s['schema_version']??null)===1&&in_array($s['module']??null,MODULES,true)&&is_array($s['result']??null),'Invalid snapshot.');
         jsonResponse(['project'=>summary(createProject(projectName($p['name']??null),scopeList($p['scope']??[]),$snapshots))],201);
     }
-    if (is_string($path)&&preg_match('~^/api/v1/projects/([a-f0-9]{32})(?:/(report|backup))?$~D',$path,$match)===1) {
+    if (is_string($path)&&preg_match('~^/api/v1/projects/([a-f0-9]{32})(?:/(report|backup|compare))?$~D',$path,$match)===1) {
         $id=projectId($match[1]);$p=fetchProject($id);$action=$match[2]??'';
         if ($method==='GET'&&$action==='') jsonResponse(['project'=>$p]);
         if ($method==='DELETE'&&$action==='') { $s=db()->prepare('DELETE FROM projects WHERE id=?');$s->execute([$id]);jsonResponse(['deleted'=>true]); }
         if ($method==='GET'&&$action==='backup') jsonResponse(['backup'=>seal(['kind'=>'seclens-project-v1','project'=>$p])]);
+        if ($method==='POST'&&$action==='compare') {
+            $r=readBody();$a=$r['before']??null;$b=$r['after']??null;
+            requireTrue(is_int($a)&&is_int($b)&&isset($p['snapshots'][$a],$p['snapshots'][$b]),'Invalid snapshot indexes.');
+            jsonResponse(['comparison'=>worker(['action'=>'compare','before'=>$p['snapshots'][$a],'after'=>$p['snapshots'][$b]])]);
+        }
         if ($method==='GET'&&$action==='report') {
             $format=$_GET['format']??'pdf';$module=$_GET['module']??'all';
             requireTrue(is_string($format)&&isset(FORMATS[$format])&&is_string($module)&&($module==='all'||in_array($module,MODULES,true)),'Unsupported report selection.');

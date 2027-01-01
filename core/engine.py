@@ -7,7 +7,8 @@ from xml.etree import ElementTree as ET
 
 MAX = 512 * 1024
 CAP = 250
-MODULES = ("headers","csp","cors","cache","infrastructure","tls","cookies","storage","har","api","graphql","openapi","urls","robots","sitemap","admin-routes")
+from advanced import NEW_MODULES
+MODULES = ("headers","csp","cors","cache","infrastructure","tls","cookies","storage","har","api","graphql","openapi","urls","robots","sitemap","admin-routes") + NEW_MODULES
 
 class Invalid(ValueError):
     pass
@@ -259,12 +260,17 @@ def admin(data,scope):
 
 HANDLERS=dict(zip(MODULES,(header,csp,cors,cache,infrastructure,tls,cookies,storage,endpoints,endpoints,graphql,openapi,urls,robots,sitemap,admin)))
 
+def handler_for(module):
+    if module in HANDLERS:return HANDLERS[module]
+    from advanced import handlers
+    return handlers().get(module)
+
 def analyze(request):
     req=obj(checked(request));need(req.get("schema_version")==1,"Unsupported schema version")
     need(req.get("authorized") is True,"Confirm permission to analyze supplied evidence")
-    module=req.get("module");need(isinstance(module,str) and module in HANDLERS,"Unknown module")
+    module=req.get("module");need(isinstance(module,str) and module in MODULES,"Unknown module")
     scope=req.get("scope");need(scope is None or isinstance(scope,list) and all(isinstance(x,str) and origin(x)==x for x in scope),"Invalid scope")
-    output=HANDLERS[module](obj(req.get("data")),scope)
+    output=handler_for(module)(obj(req.get("data")),scope)
     return {"schema_version":1,"module":module,"source":"user-supplied artifact","generated_at":datetime.now(timezone.utc).isoformat(),"result":output}
 
 def main():
@@ -274,6 +280,9 @@ def main():
         if req.get("action")=="report":
             from reports import report
             out=report(req)
+        elif req.get("action")=="compare":
+            from advanced import compare
+            out=compare(req["before"],req["after"])
         else:out=analyze(req)
         print(json.dumps({"ok":True,"data":out},allow_nan=False,ensure_ascii=True,separators=(",",":")))
     except (Invalid,ValueError,TypeError,RecursionError,KeyError,OverflowError):
