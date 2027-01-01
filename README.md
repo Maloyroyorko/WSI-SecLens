@@ -88,3 +88,7 @@ python -m unittest discover -s tests -p 'test_api.py' -v
 ```
 
 The PHP integration tests launch a local service using temporary credentials and storage. If PHP is absent, they explicitly skip; they must pass before the implementation is considered verified end-to-end. No remote website is involved in the test suite. Optional mocked-API UI smoke test: install Playwright and Chromium separately, then run python tests/ui_smoke.py.
+
+## Platform verification gates
+
+See [platform verification](docs/VERIFICATION.md). The GitHub Actions workflow can be manually dispatched and includes required native Windows and browser-add-on smoke tests, plus the PHP integration suite. No gate is considered passed until its hosted logs verify execution.

@@ -5,6 +5,8 @@ from urllib.request import Request,urlopen
 from urllib.error import HTTPError
 ROOT=Path(__file__).resolve().parents[1]
 PHP=shutil.which("php")
+if os.environ.get("SECLENS_REQUIRE_PHP")=="1" and not PHP:
+    raise RuntimeError("PHP required for integration gate")
 
 @unittest.skipUnless(PHP,"PHP CLI is not installed")
 class ApiTests(unittest.TestCase):
@@ -63,6 +65,13 @@ class ApiTests(unittest.TestCase):
         code,raw,_=self.call("/api/v1/projects/restore","POST",{"backup":backup,"authorized":True})
         self.assertEqual(code,201,raw);self.assertNotEqual(json.loads(raw)["project"]["id"],pid)
         db=(Path(self.temp.name)/"projects.sqlite").read_bytes();self.assertNotIn(b"SyntheticAuditName",db);self.assertNotIn(b"SYNTHETICSECRET",db)
+    def test_snapshot_comparison(self):
+        pid=self.create()
+        for policy in ("no-store","private"):
+            code,raw,_=self.call("/api/v1/analyze","POST",{"schema_version":1,"authorized":True,"module":"cache","data":{"headers":{"cache-control":policy}},"project_id":pid})
+            self.assertEqual(code,200,raw)
+        code,raw,_=self.call(f"/api/v1/projects/{pid}/compare","POST",{"before":0,"after":1})
+        self.assertEqual(code,200,raw);self.assertFalse(json.loads(raw)["comparison"]["identical"])
     def test_invalid_routes(self):
         self.assertEqual(self.call("/api/v1/projects/notvalid")[0],404)
         self.assertEqual(self.call("/api/v1/analyze","POST",{"schema_version":1,"authorized":True,"module":"not-real","data":{}})[0],400)

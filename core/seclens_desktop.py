@@ -1,5 +1,6 @@
 """Small native desktop client; processes explicit local files."""
-import base64,json,tkinter as tk
+import base64,json,sys,tkinter as tk
+from pathlib import Path
 from tkinter import ttk,filedialog,messagebox
 from engine import analyze,MODULES
 from reports import report,FORMATS
@@ -43,5 +44,14 @@ def main():
     ttk.Button(buttons,text="Download full report",command=export).pack(side="left",padx=8)
     ttk.Button(buttons,text="Compare latest",command=diff).pack(side="left",padx=8)
     ttk.Button(buttons,text="Clear session",command=lambda:(snapshots.clear(),show({}),status.set("Session cleared."))).pack(side="left")
+    if len(sys.argv)==3 and sys.argv[1]=="--smoke-test":
+        # Disposable synthetic test: exercise initialization and the installed analysis engine.
+        root.update_idletasks()
+        value=analyze({"schema_version":1,"authorized":True,"module":"headers","data":{"headers":{"Cache-Control":"no-store"}}})
+        show(value);root.update()
+        with Path(sys.argv[2]).open("x",encoding="utf-8") as f:
+            json.dump({"window_initialized":bool(root.winfo_exists()),"artifact_analysis":value["module"]=="headers"},f)
+        root.destroy()
+        return
     root.mainloop()
 if __name__=="__main__":main()
